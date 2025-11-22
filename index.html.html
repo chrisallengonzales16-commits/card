@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LEts GO gAmblinggg ! 🎰</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(180deg, #ff69b4 0%, #000000 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+        }
+
+        #gameContainer {
+            text-align: center;
+            padding: 20px;
+        }
+
+        h1 {
+            color: #fff;
+            font-size: 48px;
+            text-shadow: 0 0 20px #ff69b4, 0 0 40px #ff1493;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+
+        #lives {
+            color: #fff;
+            font-size: 32px;
+            margin-bottom: 20px;
+            text-shadow: 0 0 10px #ff69b4;
+        }
+
+        #slotMachine {
+            perspective: 1000px;
+            margin: 30px auto;
+        }
+
+        #slots {
+            display: grid;
+            grid-template-columns: repeat(3, 150px);
+            grid-template-rows: repeat(3, 150px);
+            gap: 15px;
+            margin: 0 auto;
+            width: fit-content;
+            transform-style: preserve-3d;
+        }
+
+        .slot {
+            width: 150px;
+            height: 150px;
+            background: linear-gradient(145deg, #ff69b4, #ff1493);
+            border-radius: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 80px;
+            box-shadow: 0 10px 30px rgba(255, 20, 147, 0.5),
+                        inset 0 -5px 15px rgba(0, 0, 0, 0.3);
+            transform-style: preserve-3d;
+            transition: transform 0.6s;
+            position: relative;
+        }
+
+        .slot.spinning {
+            animation: spin 0.5s ease-in-out;
+        }
+
+        @keyframes spin {
+            0%, 100% { transform: rotateY(0deg); }
+            50% { transform: rotateY(180deg); }
+        }
+
+        .slot img {
+            width: 100px;
+            height: 100px;
+            object-fit: contain;
+            filter: drop-shadow(0 5px 10px rgba(0, 0, 0, 0.3));
+        }
+
+        #spinButton {
+            background: linear-gradient(145deg, #ff1493, #ff69b4);
+            color: white;
+            border: none;
+            padding: 20px 60px;
+            font-size: 28px;
+            border-radius: 50px;
+            cursor: pointer;
+            margin-top: 30px;
+            box-shadow: 0 10px 30px rgba(255, 20, 147, 0.6);
+            transition: all 0.3s;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        #spinButton:hover:not(:disabled) {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(255, 20, 147, 0.8);
+        }
+
+        #spinButton:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        #message {
+            color: #fff;
+            font-size: 24px;
+            margin-top: 20px;
+            text-shadow: 0 0 10px #ff69b4;
+            min-height: 30px;
+        }
+
+        #giftBox {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 200px;
+            cursor: pointer;
+            animation: bounceIn 1s ease-out, glow 2s ease-in-out infinite;
+            z-index: 1000;
+            filter: drop-shadow(0 0 30px #ff69b4);
+        }
+
+        @keyframes bounceIn {
+            0% {
+                transform: translate(-50%, -200%) scale(0);
+            }
+            50% {
+                transform: translate(-50%, -50%) scale(1.2);
+            }
+            70% {
+                transform: translate(-50%, -50%) scale(0.9);
+            }
+            100% {
+                transform: translate(-50%, -50%) scale(1);
+            }
+        }
+
+        @keyframes glow {
+            0%, 100% {
+                filter: drop-shadow(0 0 30px #ff69b4) drop-shadow(0 0 50px #ff1493);
+            }
+            50% {
+                filter: drop-shadow(0 0 50px #ff69b4) drop-shadow(0 0 80px #ff1493);
+            }
+        }
+
+        #birthdayCard {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            width: 90%;
+            max-width: 450px;
+            max-height: 90vh;
+            background: linear-gradient(145deg, #fff5f8, #ffe4ec);
+            border-radius: 30px;
+            padding: 25px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            z-index: 1001;
+            animation: cardAppear 0.8s ease-out forwards;
+            border: 3px solid #ff69b4;
+            overflow-y: auto;
+        }
+
+        @keyframes cardAppear {
+            0% {
+                transform: translate(-50%, -50%) scale(0) rotate(-10deg);
+                opacity: 0;
+            }
+            100% {
+                transform: translate(-50%, -50%) scale(1) rotate(0deg);
+                opacity: 1;
+            }
+        }
+
+        .card-header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .flower-decoration {
+            position: absolute;
+            opacity: 0.6;
+        }
+
+        .flower-top-left {
+            top: -20px;
+            left: -20px;
+            font-size: 60px;
+            transform: rotate(-20deg);
+        }
+
+        .flower-top-right {
+            top: -20px;
+            right: -20px;
+            font-size: 60px;
+            transform: rotate(20deg);
+        }
+
+        .flower-bottom-left {
+            bottom: -20px;
+            left: -20px;
+            font-size: 60px;
+            transform: rotate(20deg);
+        }
+
+        .flower-bottom-right {
+            bottom: -20px;
+            right: -20px;
+            font-size: 60px;
+            transform: rotate(-20deg);
+        }
+
+        #imageSlot {
+            width: 250px;
+            height: 250px;
+            margin: 0 auto 20px;
+            border: 4px solid #ff69b4;
+            border-radius: 20px;
+            overflow: hidden;
+            background: linear-gradient(145deg, #ffe4ec, #fff5f8);
+            box-shadow: inset 0 5px 15px rgba(255, 105, 180, 0.2);
+        }
+
+        #imageSlot img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .card-title {
+            font-size: 36px;
+            color: #ff1493;
+            margin: 15px 0;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(255, 105, 180, 0.3);
+        }
+
+        .card-message {
+            font-size: 18px;
+            color: #333;
+            line-height: 1.8;
+            margin: 20px 0;
+            text-align: center;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.7);
+            border-radius: 15px;
+            border: 2px dashed #ff69b4;
+        }
+
+        .card-footer {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 20px;
+            color: #ff1493;
+            font-style: italic;
+        }
+
+        .vine-decoration {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        .vine-left {
+            left: 0;
+            top: 0;
+            border-left: 3px solid #98d8c8;
+            border-top: 3px solid #98d8c8;
+            border-radius: 30px 0 0 0;
+            width: 50px;
+            height: 50px;
+            opacity: 0.4;
+        }
+
+        .vine-right {
+            right: 0;
+            bottom: 0;
+            border-right: 3px solid #98d8c8;
+            border-bottom: 3px solid #98d8c8;
+            border-radius: 0 0 30px 0;
+            width: 50px;
+            height: 50px;
+            opacity: 0.4;
+        }
+    </style>
+</head>
+<body>
+    <div id="gameContainer">
+        <h1> lETs gOO GAmbliNgGg! 🎰</h1>
+        <div id="lives">❤️ Lives: 3</div>
+        
+        <div id="slotMachine">
+            <div id="slots">
+                <div class="slot" data-index="0"></div>
+                <div class="slot" data-index="1"></div>
+                <div class="slot" data-index="2"></div>
+                <div class="slot" data-index="3"></div>
+                <div class="slot" data-index="4"></div>
+                <div class="slot" data-index="5"></div>
+                <div class="slot" data-index="6"></div>
+                <div class="slot" data-index="7"></div>
+                <div class="slot" data-index="8"></div>
+            </div>
+        </div>
+
+        <button id="spinButton">SPIN!</button>
+        <div id="message"></div>
+    </div>
+
+    <div id="giftBox" onclick="openGift()">🎁</div>
+
+    <div id="birthdayCard">
+        <div class="flower-decoration flower-top-left">🌸</div>
+        <div class="flower-decoration flower-top-right">🌺</div>
+        <div class="flower-decoration flower-bottom-left">🌼</div>
+        <div class="flower-decoration flower-bottom-right">🌷</div>
+        
+        <div class="vine-decoration vine-left"></div>
+        <div class="vine-decoration vine-right"></div>
+
+        <div class="card-header">
+            <div id="imageSlot">
+                <img src="https://imgur.com/gallery/l-R24VmDE#Q2yg7QT" alt="Your photo">
+            </div>
+            <div class="card-title">Happy Birthday <3 </div>
+        </div>
+
+        <div class="card-message">
+            🌸 ✨ 🌺 ✨ 🌸<br><br>
+            
+            <strong>To my Favorite Person,</strong><br><br>
+            
+            Happy 18th Birthday Louise!! :)) <br>
+            I hope your day is full of laughter, love, and all the little things that makes you happiest.<br><br>
+            
+           I know things are awkward between us,<br>
+           even though things have been a bit different between us lately, I truly wish you nothing but the best this year. Enjoy every moment—you deserve it.<br><br>
+            
+            I may not be perfect, but I'm trying.<br>
+            I truly cherish the moments we shared—they shaped me in ways I'll never forget, every moment with you has been priceless to me. <br><br>
+            
+            You've shown me what it means to love, to care, and to truly feel, and I'll be forever grateful.<br>
+            I understand your feelings may not change, and I would never try to force them. I will always hold you in the highest regard, with admiration and affection. You will always have a special place in my heart.<br><br>
+            
+            <strong>I will always love you 💕</strong><br><br>
+                      <strong> - C</strong><br><br>
+            🌸 ✨ 💮 ✨ 🌸
+        </div>
+
+        <div class="card-footer">
+          <br>
+            yahoo :D 💗
+        </div>
+    </div>
+
+    <script>
+        const kirbyImages = [
+            'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/39.png', // Jigglypuff (Kirby-like)
+            'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/174.png', // Igglybuff
+            'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/40.png', // Wigglytuff
+        ];
+
+        let lives = 3;
+        let isSpinning = false;
+        let slots = document.querySelectorAll('.slot');
+        let spinButton = document.getElementById('spinButton');
+        let messageEl = document.getElementById('message');
+        let livesEl = document.getElementById('lives');
+
+        function getRandomKirby() {
+            return kirbyImages[Math.floor(Math.random() * kirbyImages.length)];
+        }
+
+        function initializeSlots() {
+            slots.forEach(slot => {
+                const img = document.createElement('img');
+                img.src = getRandomKirby();
+                slot.appendChild(img);
+            });
+        }
+
+        function spin() {
+            if (isSpinning) return;
+            isSpinning = true;
+            spinButton.disabled = true;
+            messageEl.textContent = '🎰 Spinning...';
+
+            slots.forEach((slot, index) => {
+                slot.classList.add('spinning');
+                
+                setTimeout(() => {
+                    const img = slot.querySelector('img');
+                    
+                    if (lives === 1) {
+                        // Guaranteed win on last life
+                        img.src = kirbyImages[0];
+                    } else {
+                        img.src = getRandomKirby();
+                    }
+                    
+                    setTimeout(() => {
+                        slot.classList.remove('spinning');
+                        
+                        if (index === slots.length - 1) {
+                            checkWin();
+                        }
+                    }, 300);
+                }, index * 100);
+            });
+        }
+
+        function checkWin() {
+            const images = Array.from(slots).map(slot => slot.querySelector('img').src);
+            const allSame = images.every(img => img === images[0]);
+
+            setTimeout(() => {
+                if (allSame) {
+                    messageEl.textContent = '🎉 Wowowow! YOU WIN! 🎉';
+                    setTimeout(showReward, 1000);
+                } else {
+                    lives--;
+                    livesEl.textContent = `❤️ Lives: ${lives}`;
+                    
+                    if (lives === 0) {
+                        messageEl.textContent = '💔 No more lives! Try again!';
+                        setTimeout(() => {
+                            lives = 3;
+                            livesEl.textContent = `❤️ Lives: ${lives}`;
+                            messageEl.textContent = '';
+                            spinButton.disabled = false;
+                            isSpinning = false;
+                        }, 2000);
+                    } else {
+                        messageEl.textContent = `🥀💔 Try again! You have ${lives} ${lives === 1 ? 'life' : 'lives'} left!`;
+                        spinButton.disabled = false;
+                        isSpinning = false;
+                    }
+                }
+            }, 500);
+        }
+
+        function showReward() {
+            messageEl.textContent = ' CLAIM YOUR REWARD! ';
+            document.getElementById('giftBox').style.display = 'block';
+        }
+
+        function openGift() {
+            const giftBox = document.getElementById('giftBox');
+            giftBox.style.animation = 'none';
+            giftBox.style.transform = 'translate(-50%, -50%) scale(1.5)';
+            giftBox.style.opacity = '0';
+            giftBox.style.transition = 'all 0.5s';
+            
+            setTimeout(() => {
+                giftBox.style.display = 'none';
+                document.getElementById('birthdayCard').style.display = 'block';
+            }, 500);
+        }
+
+        spinButton.addEventListener('click', spin);
+        initializeSlots();
+    </script>
+</body>
+</html>
